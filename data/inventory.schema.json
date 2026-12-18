@@ -1,0 +1,910 @@
+{
+  "$defs": {
+    "Aggregate": {
+      "enum": [
+        "max",
+        "min",
+        "mean"
+      ],
+      "title": "Aggregate",
+      "type": "string"
+    },
+    "ChannelMapping": {
+      "additionalProperties": false,
+      "properties": {
+        "patterns": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Patterns",
+          "type": "array"
+        },
+        "aggregate": {
+          "$ref": "#/$defs/Aggregate",
+          "default": "max"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "patterns"
+      ],
+      "title": "ChannelMapping",
+      "type": "object"
+    },
+    "CpuInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "sockets": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Sockets",
+          "type": "integer"
+        },
+        "cores_per_socket": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Cores Per Socket",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "title": "CpuInfo",
+      "type": "object"
+    },
+    "DataCenter": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "extra": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Extra",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "DataCenter",
+      "type": "object"
+    },
+    "Drive": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "ssd",
+          "title": "Kind",
+          "type": "string"
+        },
+        "capacity_gb": {
+          "exclusiveMinimum": 0,
+          "title": "Capacity Gb",
+          "type": "number"
+        },
+        "count": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "capacity_gb"
+      ],
+      "title": "Drive",
+      "type": "object"
+    },
+    "ManagementInterface": {
+      "additionalProperties": false,
+      "description": "The server's BMC (iDRAC, iLO, XClarity, generic IPMI).\n\nCredentials are never stored in the inventory: ``credentials_ref`` names where a telemetry\nsource finds them (an environment variable or keyring entry).",
+      "properties": {
+        "protocol": {
+          "$ref": "#/$defs/MgmtProtocol",
+          "default": "none"
+        },
+        "host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Host"
+        },
+        "port": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Port"
+        },
+        "credentials_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credentials Ref"
+        },
+        "poll_interval_s": {
+          "default": 30.0,
+          "exclusiveMinimum": 0,
+          "title": "Poll Interval S",
+          "type": "number"
+        }
+      },
+      "title": "ManagementInterface",
+      "type": "object"
+    },
+    "MgmtProtocol": {
+      "description": "How the server's management controller (BMC) is reached for sensor data.",
+      "enum": [
+        "none",
+        "idrac_redfish",
+        "redfish",
+        "ipmi",
+        "simulated"
+      ],
+      "title": "MgmtProtocol",
+      "type": "string"
+    },
+    "NetworkInterface": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "mac": {
+          "anyOf": [
+            {
+              "pattern": "^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mac"
+        },
+        "ip": {
+          "anyOf": [
+            {
+              "format": "ipv4",
+              "type": "string"
+            },
+            {
+              "format": "ipv6",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ip"
+        },
+        "vlan": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vlan"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "NetworkInterface",
+      "type": "object"
+    },
+    "Rack": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "room": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Room"
+        },
+        "row": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Row"
+        },
+        "position_m": {
+          "default": [
+            0.0,
+            0.0
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position M",
+          "type": "array"
+        },
+        "rotation_deg": {
+          "default": 0.0,
+          "title": "Rotation Deg",
+          "type": "number"
+        },
+        "height_u": {
+          "default": 42,
+          "minimum": 1,
+          "title": "Height U",
+          "type": "integer"
+        },
+        "width_mm": {
+          "default": 600.0,
+          "exclusiveMinimum": 0,
+          "title": "Width Mm",
+          "type": "number"
+        },
+        "depth_mm": {
+          "default": 1200.0,
+          "exclusiveMinimum": 0,
+          "title": "Depth Mm",
+          "type": "number"
+        },
+        "max_power_kw": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Power Kw"
+        },
+        "pdus": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pdus",
+          "type": "array"
+        },
+        "cooling_zone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cooling Zone"
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Owner"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "extra": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Extra",
+          "type": "object"
+        },
+        "servers": {
+          "items": {
+            "$ref": "#/$defs/Server"
+          },
+          "title": "Servers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Rack",
+      "type": "object"
+    },
+    "Room": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "size_m": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size M"
+        },
+        "extra": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Extra",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Room",
+      "type": "object"
+    },
+    "SensorProfile": {
+      "additionalProperties": false,
+      "description": "Which sensors feed which channel, for one kind of server.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "zones": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ChannelMapping"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Zone"
+          },
+          "title": "Zones",
+          "type": "object"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ChannelMapping"
+          },
+          "title": "Metrics",
+          "type": "object"
+        }
+      },
+      "title": "SensorProfile",
+      "type": "object"
+    },
+    "Server": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "dns_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dns Name"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role"
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Owner"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "vendor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vendor"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "serial_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Serial Number"
+        },
+        "service_tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Service Tag"
+        },
+        "asset_tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Tag"
+        },
+        "cpu": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CpuInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "memory_gb": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Gb"
+        },
+        "drives": {
+          "items": {
+            "$ref": "#/$defs/Drive"
+          },
+          "title": "Drives",
+          "type": "array"
+        },
+        "gpus": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Gpus",
+          "type": "array"
+        },
+        "psu_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Psu Count"
+        },
+        "psu_watts": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Psu Watts"
+        },
+        "interfaces": {
+          "items": {
+            "$ref": "#/$defs/NetworkInterface"
+          },
+          "title": "Interfaces",
+          "type": "array"
+        },
+        "management": {
+          "$ref": "#/$defs/ManagementInterface"
+        },
+        "sensor_profile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sensor Profile"
+        },
+        "u_position": {
+          "minimum": 1,
+          "title": "U Position",
+          "type": "integer"
+        },
+        "height_u": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Height U",
+          "type": "integer"
+        },
+        "depth_mm": {
+          "default": 750.0,
+          "exclusiveMinimum": 0,
+          "title": "Depth Mm",
+          "type": "number"
+        },
+        "status": {
+          "$ref": "#/$defs/ServerStatus",
+          "default": "production"
+        },
+        "os": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Os"
+        },
+        "firmware": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Firmware",
+          "type": "object"
+        },
+        "purchase_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Purchase Date"
+        },
+        "warranty_expiry": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Warranty Expiry"
+        },
+        "extra": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Extra",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "u_position"
+      ],
+      "title": "Server",
+      "type": "object"
+    },
+    "ServerStatus": {
+      "enum": [
+        "production",
+        "staging",
+        "maintenance",
+        "offline",
+        "decommissioned"
+      ],
+      "title": "ServerStatus",
+      "type": "string"
+    },
+    "Zone": {
+      "description": "The three temperature zones of a server, front to back.",
+      "enum": [
+        "front",
+        "internal",
+        "back"
+      ],
+      "title": "Zone",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The root of an inventory file.",
+  "properties": {
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "datacenter": {
+      "$ref": "#/$defs/DataCenter"
+    },
+    "rooms": {
+      "items": {
+        "$ref": "#/$defs/Room"
+      },
+      "title": "Rooms",
+      "type": "array"
+    },
+    "sensor_profiles": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SensorProfile"
+      },
+      "title": "Sensor Profiles",
+      "type": "object"
+    },
+    "vendor_profiles": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Vendor Profiles",
+      "type": "object"
+    },
+    "racks": {
+      "items": {
+        "$ref": "#/$defs/Rack"
+      },
+      "title": "Racks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "datacenter"
+  ],
+  "title": "Inventory",
+  "type": "object"
+}

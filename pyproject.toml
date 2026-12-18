@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dc-mon-3d"
+version = "0.1.0"
+description = "3D data center monitoring: data model (dcmodel) and ivf2 viewer (dcviz)"
+requires-python = ">=3.10"
+dependencies = ["pydantic>=2.6"]
+
+[project.scripts]
+dc-mon-3d = "dcviz.__main__:main"
+
+[project.optional-dependencies]
+viz = ["ivf2"]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["dcmodel*", "dcviz*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
